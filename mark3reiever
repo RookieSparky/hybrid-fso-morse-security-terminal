@@ -1,0 +1,216 @@
+//mark3/alici/alici.ino
+// =============================================================
+//  HYBRID FSO TERMINAL — ALICI (Receiver) Station
+//  Author : Utku Gül
+//  Version: MARK 3  (NodeMCU ESP8266 + LCD + Status LEDs)
+//  Board  : NodeMCU 1.0 (ESP8266)  — select in Arduino IDE:
+//           Tools → Board → NodeMCU 1.0 (ESP-12E Module)
+// =============================================================
+//
+//  REQUIRED LIBRARIES (install via Arduino Library Manager)
+//  ─────────────────────────────────────────────────────────
+//  - LiquidCrystal I2C  (by Frank de Brabander)
+//
+//  PIN BAĞLANTILARI / WIRING
+//  ─────────────────────────
+//  LDR leg 1   →  3.3V
+//  LDR leg 2   →  A0   +  10kΩ resistor to GND  (voltage divider)
+//
+//  Green LED   →  D7  (220Ω resistor to GND)   — laser present
+//  Red LED     →  D6  (220Ω resistor to GND)   — laser lost / breach
+//
+//  Buzzer (+)  →  D8
+//  Buzzer (-)  →  GND
+//  ⚠ NOTE: NodeMCU outputs 3.3V. A 5V passive buzzer may not sound
+//    loudly. For full volume, add an NPN transistor (e.g. 2N2222)
+//    driver circuit between D8 and the buzzer.
+//
+//  I2C LCD (16x2):
+//    VCC  →  VIN (5V via USB) or 3.3V (check your LCD module)
+//    GND  →  GND
+//    SDA  →  D2
+//    SCL  →  D1
+//
+//  CALIBRATION VALUES (re-measure if environment changes)
+//  ─────────────────────────────────────────────────────────
+//  NodeMCU A0 range       : 0 – 1024  (0 – 3.3V)
+//  Laser ON  (direct hit) : ~700+
+//  Ambient   (laser off)  : ~500
+//  Decision threshold     :  600   ← midpoint hysteresis filter
+//
+//  KULLANIM / USAGE
+//  ─────────────────────────
+//  Default mode : FSO Morse communication decoder → shown on LCD
+//  Serial cmd   : Send "GUVENLIK"   to arm security mode
+//                 Send "HABERLESME" to return to communication mode
+// =============================================================
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// ── Hardware pins ─────────────────────────────────────────────
+const int LDR_PIN    = A0;
+const int RED_LED    = D6;
+const int GREEN_LED  = D7;
+const int BUZZER_PIN = D8;
+
+// ── LCD ───────────────────────────────────────────────────────
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// ── Calibration ───────────────────────────────────────────────
+const int THRESHOLD = 600;  // adjust if LDR readings differ in your room
+
+// ── System state ──────────────────────────────────────────────
+bool isArmed = false;
+
+// ── Morse decoder state ───────────────────────────────────────
+unsigned long stateChangeTime = 0;
+bool          lastLaserState  = true;
+String        morseBuffer     = "";
+String        receivedMessage = "";
+
+// =============================================================
+void setup() {
+  pinMode(RED_LED,    OUTPUT);
+  pinMode(GREEN_LED,  OUTPUT);
+  pinMode(BUZZER_PIN, OUTPUT);
+  Serial.begin(9600);
+  lcd.init();
+  lcd.backlight();
+  updateScreen();
+  Serial.println("=== FSO TERMINAL ACTIVE (MARK 3 — NodeMCU) ===");
+  Serial.println("Serial commands: GUVENLIK | HABERLESME");
+}
+
+// =============================================================
+void loop() {
+  int  ldrValue  = analogRead(LDR_PIN);
+  bool isLaserOn = (ldrValue > THRESHOLD);
+
+  // ── Serial command: switch modes remotely ──────────────────
+  if (Serial.available() > 0) {
+    String cmd = Serial.readStringUntil('\n');
+    cmd.trim();
+    cmd.toUpperCase();
+    if (cmd == "GUVENLIK") {
+      isArmed = true;
+      updateScreen();
+      Serial.println(">>> Mode: SECURITY ARMED");
+    } else if (cmd == "HABERLESME") {
+      isArmed = false;
+      updateScreen();
+      Serial.println(">>> Mode: COMMUNICATION");
+    }
+  }
+
+  // ── Status LEDs: always reflect laser state ────────────────
+  digitalWrite(GREEN_LED, isLaserOn ? HIGH : LOW);
+  digitalWrite(RED_LED,   isLaserOn ? LOW  : HIGH);
+
+  // ── Mode 1: Security (Tripwire) ───────────────────────────
+  if (isArmed) {
+    if (!isLaserOn) {
+      tone(BUZZER_PIN, 1000);   // continuous alarm while beam is broken
+    } else {
+      noTone(BUZZER_PIN);
+    }
+  }
+
+  // ── Mode 2: FSO Morse Decoder ─────────────────────────────
+  else {
+    noTone(BUZZER_PIN);
+
+    if (isLaserOn != lastLaserState) {
+      unsigned long duration = millis() - stateChangeTime;
+      stateChangeTime = millis();
+      lastLaserState  = isLaserOn;
+
+      if (!isLaserOn) {
+        // Laser just went OFF → measure ON duration (pulse width)
+        if      (duration >  50 && duration <= 400) { morseBuffer += "."; }
+        else if (duration > 400 && duration <  1000) { morseBuffer += "-"; }
+
+      } else {
+        // Laser just came ON → measure OFF duration (gap width)
+        if (duration > 300 && duration <= 900) {
+          // Inter-character gap: decode buffer
+          if (morseBuffer.length() > 0) {
+            char c = decodeMorse(morseBuffer);
+            if (c != '?') { receivedMessage += c; printToLCD(); }
+            morseBuffer = "";
+          }
+        } else if (duration > 900) {
+          // Word gap
+          if (morseBuffer.length() > 0) {
+            char c = decodeMorse(morseBuffer);
+            if (c != '?') receivedMessage += c;
+            morseBuffer = "";
+          }
+          receivedMessage += ' ';
+          printToLCD();
+        }
+      }
+    }
+
+    // End-of-message timeout: pending buffer + laser idle > 1 s
+    if (isLaserOn && morseBuffer.length() > 0 && (millis() - stateChangeTime > 1000)) {
+      char c = decodeMorse(morseBuffer);
+      if (c != '?') { receivedMessage += c; printToLCD(); }
+      morseBuffer = "";
+      Serial.println("--- Message complete: " + receivedMessage + " ---");
+    }
+  }
+}
+
+// =============================================================
+// ── HELPERS ──────────────────────────────────────────────────
+
+void updateScreen() {
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  if (isArmed) {
+    lcd.print("MODE: SECURITY");
+    lcd.setCursor(0, 1);
+    lcd.print("Barrier Active!");
+  } else {
+    lcd.print("MODE: COMMS");
+    lcd.setCursor(0, 1);
+    lcd.print("Awaiting msg...");
+    receivedMessage = "";
+  }
+}
+
+void printToLCD() {
+  lcd.clear();
+  lcd.setCursor(0, 0); lcd.print("Message:");
+  lcd.setCursor(0, 1);
+  // Show last 16 chars if message is longer
+  if (receivedMessage.length() > 16)
+    lcd.print(receivedMessage.substring(receivedMessage.length() - 16));
+  else
+    lcd.print(receivedMessage);
+  Serial.println("Decoded so far: " + receivedMessage);
+}
+
+// ── Morse dictionary ──────────────────────────────────────────
+char decodeMorse(String m) {
+  if (m==".-")   return 'A'; if (m=="-...")  return 'B';
+  if (m=="-.-.")  return 'C'; if (m=="-..")   return 'D';
+  if (m==".")     return 'E'; if (m=="..-.") return 'F';
+  if (m=="--.")   return 'G'; if (m=="....") return 'H';
+  if (m=="..")    return 'I'; if (m==".---") return 'J';
+  if (m=="-.-")   return 'K'; if (m==".-..") return 'L';
+  if (m=="--")    return 'M'; if (m=="-.")   return 'N';
+  if (m=="---")   return 'O'; if (m==".--.")  return 'P';
+  if (m=="--.-")  return 'Q'; if (m==".-.")   return 'R';
+  if (m=="...")   return 'S'; if (m=="-")    return 'T';
+  if (m=="..-")   return 'U'; if (m=="...-") return 'V';
+  if (m==".--")   return 'W'; if (m=="-..-") return 'X';
+  if (m=="-.--")  return 'Y'; if (m=="--..") return 'Z';
+  if (m=="-----") return '0'; if (m==".----") return '1';
+  if (m=="..---") return '2'; if (m=="...--") return '3';
+  if (m=="....-") return '4'; if (m==".....") return '5';
+  if (m=="-....") return '6'; if (m=="--...") return '7';
+  if (m=="---..") return '8'; if (m=="----.") return '9';
+  return '?';
+}
