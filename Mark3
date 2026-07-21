@@ -1,6 +1,6 @@
 mark3/verici/verici.ino// =============================================================
 //  HYBRID FSO TERMINAL — VERICI (Transmitter) Station
-//  Author : Utku Gül
+//  Author : RookieSparky
 //  Version: MARK 3  (Keypad + LCD + NodeMCU receiver)
 //  Board  : Arduino Uno
 // =============================================================
