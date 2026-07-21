@@ -7,9 +7,9 @@ A dual-purpose laser communication and tripwire security system built with two A
 
 ## 🎯 What It Does
 
-**Communication Mode** — Type any text into the Serial Monitor of the transmitter. The Arduino converts it to Morse code and fires the laser in nanosecond-precise pulses. The receiver measures each pulse width with a hardware timer, reconstructs dots and dashes, and instantly decodes them back to human-readable characters.
+**Communication Mode** — Type any text into the Serial Monitor of the transmitter. The Arduino converts it to Morse code and fires the laser in millisecond-timed optical pulses. The receiver measures each pulse width with a hardware timer, reconstructs dots and dashes, and instantly decodes them back to human-readable characters.
 
-**Security (Tripwire) Mode** — Press the receiver's button to arm the system. The laser stays continuously on, forming an invisible barrier. If anything breaks the beam, the LDR detects the light loss within milliseconds and the buzzer fires a two-tone alarm. When the path clears, the alarm silences itself and the system re-arms automatically.
+**Security (Tripwire) Mode** — Press the receiver's button to arm the system. The laser stays continuously on, forming an laser-beam security barrier. If anything breaks the beam, the LDR detects the light loss within milliseconds and the buzzer fires a two-tone alarm. When the path clears, the alarm silences itself and the system re-arms automatically.
 
 ---
 
