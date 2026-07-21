@@ -1,6 +1,6 @@
 // =============================================================
 //  HYBRID FSO TERMINAL — ALICI (Receiver) Station
-//  Author : Utku Gül
+//  Author : RookieSparky
 //  Version: MARK 2 (Buzzer updated)
 //  Board  : Arduino Uno / Nano
 // =============================================================
