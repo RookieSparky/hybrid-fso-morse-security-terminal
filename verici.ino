@@ -1,6 +1,6 @@
 // =============================================================
 //  HYBRID FSO TERMINAL — VERICI (Transmitter) Station
-//  Author : Utku Gül
+//  Author : RookieSparky
 //  Version: MARK 2 (Buzzer updated)
 //  Board  : Arduino Uno / Nano
 // =============================================================
