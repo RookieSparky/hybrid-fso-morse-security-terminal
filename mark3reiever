@@ -1,7 +1,7 @@
 //mark3/alici/alici.ino
 // =============================================================
 //  HYBRID FSO TERMINAL — ALICI (Receiver) Station
-//  Author : Utku Gül
+//  Author :RookieSparky
 //  Version: MARK 3  (NodeMCU ESP8266 + LCD + Status LEDs)
 //  Board  : NodeMCU 1.0 (ESP8266)  — select in Arduino IDE:
 //           Tools → Board → NodeMCU 1.0 (ESP-12E Module)
