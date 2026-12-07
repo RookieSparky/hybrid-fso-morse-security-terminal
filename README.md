@@ -28,9 +28,8 @@ A dual-purpose laser communication and tripwire security system built with two A
 | Breadboard + Jumper Wires | — |
 
 ---
-<img width="560" height="593" alt="fso2" src="https://github.com/user-attachments/assets/283a0705-7fe7-430c-8e1f-603b3ae0fa1f" />
+<img width="365" height="460" alt="Screenshot 2026-12-07 at 18 37 11" src="https://github.com/user-attachments/assets/2a1e7717-e0f0-43f8-92dc-a0db909ef81e" />
 
-<img width="588" height="686" alt="fso" src="https://github.com/user-attachments/assets/ae0b055f-0959-43bb-b8cb-fbb3fed8c5e1" />
 ## 🔌 Wiring
 
 ### Transmitter (Verici) Station
