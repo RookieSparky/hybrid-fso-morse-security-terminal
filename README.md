@@ -26,6 +26,7 @@ A dual-purpose laser communication and tripwire security system built with two A
 | Breadboard + Jumper Wires | — |
 
 ---
+<img width="560" height="593" alt="fso2" src="https://github.com/user-attachments/assets/283a0705-7fe7-430c-8e1f-603b3ae0fa1f" />
 
 ## 🔌 Wiring
 
