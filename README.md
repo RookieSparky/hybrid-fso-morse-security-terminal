@@ -1,3 +1,5 @@
+
+
 # Hybrid FSO Morse Communication & Security Terminal
 ### *EEE1002 Lab Project — MARK 2*
 
@@ -28,6 +30,7 @@ A dual-purpose laser communication and tripwire security system built with two A
 ---
 <img width="560" height="593" alt="fso2" src="https://github.com/user-attachments/assets/283a0705-7fe7-430c-8e1f-603b3ae0fa1f" />
 
+<img width="588" height="686" alt="fso" src="https://github.com/user-attachments/assets/ae0b055f-0959-43bb-b8cb-fbb3fed8c5e1" />
 ## 🔌 Wiring
 
 ### Transmitter (Verici) Station
