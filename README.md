@@ -35,6 +35,9 @@ If you use or adapt this project, attribution to the original author, RookieSpar
 
 ---
 <img width="365" height="460" alt="Screenshot 2026-12-07 at 18 37 11" src="https://github.com/user-attachments/assets/2a1e7717-e0f0-43f8-92dc-a0db909ef81e" />
+-> KiCad files in the respo , there is the photo of circuts : 
+<img width="1750" height="821" alt="Ekran görüntüsü 2026-12-11 162123" src="https://github.com/user-attachments/assets/cc5abb1d-9cf7-48f6-8dd1-d3865b80f49a" />
+<img width="1770" height="1106" alt="image" src="https://github.com/user-attachments/assets/ba2e7da5-461d-4a19-955b-a6f01009c236" />
 
 ## 🔌 Wiring
 
