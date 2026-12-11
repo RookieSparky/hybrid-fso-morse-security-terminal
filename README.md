@@ -7,7 +7,12 @@ Data communication with light .
 A dual-purpose laser communication and tripwire security system built with two Arduino stations and a free-space optical (FSO) link.
 
 ---
+MIT License Copyright (c) 2026 RookieSparky Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files...
 
+Attribution
+If you use or adapt this project, attribution to the original author, RookieSparky, is appreciated.
+
+ 
 ## 🎯 What It Does
 
 **Communication Mode** — Type any text into the Serial Monitor of the transmitter. The Arduino converts it to Morse code and fires the laser in millisecond-timed optical pulses. The receiver measures each pulse width with a hardware timer, reconstructs dots and dashes, and instantly decodes them back to human-readable characters.
