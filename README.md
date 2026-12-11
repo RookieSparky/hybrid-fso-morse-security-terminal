@@ -2,6 +2,7 @@
 
 # Hybrid FSO Morse Communication & Security Terminal
 ### *EEE1002 Lab Project — MARK 2*
+Data communication with light .
 
 A dual-purpose laser communication and tripwire security system built with two Arduino stations and a free-space optical (FSO) link.
 
