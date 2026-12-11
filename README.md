@@ -116,5 +116,5 @@ hybrid-fso-terminal/
 MIT License — feel free to use, modify, and build on this project.
 
 ---
-
+Artificial intelligence description: AI assistance was utilized throughout all stages of the project—excluding the initial ideation phase—including the physical integration and coding steps.
 *Built with zero compromises and a lot of calibration runs.*
